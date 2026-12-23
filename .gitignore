@@ -1,0 +1,9 @@
+node_modules/
+dist/
+work/
+out/
+public/data/
+public/tex/
+.DS_Store
+__pycache__/
+*.pyc

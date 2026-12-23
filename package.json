@@ -1,0 +1,21 @@
+{
+  "name": "lace-glove",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5291 --strictPort",
+    "build": "vite build",
+    "start": "vite preview --port 5292 --strictPort --open",
+    "fetch-assets": "node tools/fetch-assets.mjs"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "vite": "8.4.5",
+    "playwright": "1.66.1"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/Qwinty/lace-glove-webgpu"
+}

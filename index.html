@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lace glove — Interactive WebGPU Scene</title>
+<meta name="description" content="Real-time Three.js WebGPU scene: a hand in a sheer white floral lace glove with a baroque pearl ring in soft window light. Drag to orbit, scroll or pinch to zoom.">
+<meta name="author" content="Maxim Esipov">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#a39b8d">
+<link rel="canonical" href="https://hand.qwinty.my/">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Maxim Esipov">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://hand.qwinty.my/">
+<meta property="og:title" content="Lace glove — Interactive WebGPU Scene">
+<meta property="og:description" content="Real-time Three.js WebGPU scene with procedural 4K floral lace, 30 000 loose fibres, custom WGSL shading, and a baroque pearl ring. Drag to orbit and zoom.">
+<meta property="og:image" content="https://hand.qwinty.my/og.jpg">
+<meta property="og:image:secure_url" content="https://hand.qwinty.my/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A hand in a sheer white floral lace glove with a baroque pearl ring in soft window light">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@QwintyM">
+<meta name="twitter:title" content="Lace glove — Interactive WebGPU Scene">
+<meta name="twitter:description" content="Real-time Three.js WebGPU scene with procedural 4K floral lace, 30 000 loose fibres, custom WGSL shading, and a baroque pearl ring. Drag to orbit and zoom.">
+<meta name="twitter:image" content="https://hand.qwinty.my/og.jpg">
+<meta name="twitter:image:alt" content="A hand in a sheer white floral lace glove with a baroque pearl ring in soft window light">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"CreativeWork","name":"Lace glove","description":"Real-time Three.js WebGPU scene with procedural 4K floral lace, 30 000 loose fibres, custom WGSL skin and pearl shading, and Cycles light baking.","url":"https://hand.qwinty.my/","image":"https://hand.qwinty.my/og.jpg","author":{"@type":"Person","name":"Maxim Esipov","alternateName":"Qwinty","url":"https://qwinty.my/","sameAs":["https://x.com/QwintyM","https://github.com/Qwinty"]}}
+</script>
+<style>
+html,body{margin:0;height:100%;background:#a39b8d;overflow:hidden}
+#c{display:block;width:100vw;height:100dvh;touch-action:none;cursor:grab;opacity:0;transition:opacity .9s ease}
+#c:active{cursor:grabbing}
+.ready #c{opacity:1}
+#load,#hint{position:fixed;left:50%;transform:translateX(-50%);font:400 13px/1.4 system-ui,sans-serif;letter-spacing:.02em;color:#3d362d;pointer-events:none;transition:opacity .6s}
+#load{top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;gap:9px;width:min(280px,76vw)}
+#load-row{display:flex;justify-content:space-between;align-items:baseline;width:100%;font-variant-numeric:tabular-nums}
+#load-title{font-size:14px;font-weight:500;letter-spacing:.03em;color:#2d2720}
+#load-pct{font-size:12px;opacity:.72}
+#load-track{width:100%;height:2px;background:rgba(61,54,45,.18);border-radius:999px;overflow:hidden}
+#load-bar{width:100%;height:100%;background:#3d362d;transform:scaleX(0);transform-origin:left;transition:transform .14s ease-out}
+#load-detail{font-size:12px;color:rgba(45,39,32,.68);min-height:1.4em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#load.error{align-items:center;text-align:center}
+#load.error #load-row{justify-content:center}
+#load.error #load-pct,#load.error #load-track{display:none}
+#load.error #load-detail{white-space:normal}
+.ready #load{opacity:0}
+#hint{bottom:max(22px,env(safe-area-inset-bottom));color:#f4efe7;opacity:0;white-space:nowrap}
+.ready:not(.touched):not(.still) #hint{opacity:.72;transition-delay:1.2s}
+#credit{position:fixed;right:max(22px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;font:400 12.5px/1.4 system-ui,sans-serif;letter-spacing:.02em;color:rgba(244,239,231,.68);text-shadow:0 1px 10px rgba(34,29,24,.28);opacity:0;pointer-events:none;transition:opacity .7s ease .4s;z-index:10}
+.ready:not(.still) #credit{opacity:1;pointer-events:auto}
+#credit a,#credit button{color:inherit;text-decoration:none;background:none;border:0;padding:2px 0;margin:0;font:inherit;letter-spacing:inherit;cursor:pointer;transition:color .18s ease}
+#credit a:hover,#credit button:hover,#credit a:focus-visible,#credit button:focus-visible{color:#fffaf3;outline:none}
+#credit a:focus-visible,#credit button:focus-visible{text-decoration:underline;text-underline-offset:3px}
+#credit .sep{opacity:.42;user-select:none}
+#about-card{position:fixed;right:max(22px,env(safe-area-inset-right));bottom:max(54px,calc(env(safe-area-inset-bottom) + 34px));width:min(334px,calc(100vw - 44px));padding:16px 18px;box-sizing:border-box;border-radius:12px;background:rgba(33,29,25,.76);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(244,239,231,.15);box-shadow:0 16px 44px rgba(20,16,12,.28);color:#f4efe7;font:400 12.5px/1.5 system-ui,sans-serif;letter-spacing:.01em;opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:11}
+#about-card.open{opacity:1;transform:translateY(0);pointer-events:auto}
+.still #credit,.still #about-card{display:none}
+.about-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.about-head strong{font-size:13.5px;font-weight:500;letter-spacing:.02em;color:#fffaf3}
+#about-close{background:none;border:0;color:rgba(244,239,231,.6);font:400 18px/1 system-ui,sans-serif;padding:2px 4px;margin:-4px -4px 0 0;cursor:pointer;transition:color .15s ease}
+#about-close:hover,#about-close:focus-visible{color:#fffaf3;outline:none}
+.about-desc{margin:0 0 8px;color:rgba(244,239,231,.76)}
+.about-built{margin:0 0 12px;font-size:11.5px;color:rgba(244,239,231,.58)}
+.about-built span{color:rgba(244,239,231,.88)}
+.about-author{padding-top:11px;border-top:1px solid rgba(244,239,231,.12)}
+.about-name{font-weight:500;color:#fffaf3}
+.about-role{font-size:11.5px;color:rgba(244,239,231,.62);margin-top:1px}
+.about-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.about-links a{display:inline-flex;align-items:center;gap:3px;padding:4px 8.5px;border-radius:999px;background:rgba(244,239,231,.09);border:1px solid rgba(244,239,231,.12);color:rgba(244,239,231,.88);text-decoration:none;font-size:11.5px;transition:background .15s ease,color .15s ease,border-color .15s ease}
+.about-links a:hover,.about-links a:focus-visible{background:rgba(244,239,231,.18);border-color:rgba(244,239,231,.28);color:#fffaf3;outline:none}
+@media (max-width:560px){#hint{bottom:max(50px,calc(env(safe-area-inset-bottom) + 30px))}}
+@media (prefers-reduced-motion:reduce){#c,#load,#hint,#load-bar,#credit,#about-card{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="A hand in a white lace glove with a pearl ring. Drag to orbit, scroll or pinch to zoom."></canvas>
+<div id="load" role="status" aria-live="polite">
+  <div id="load-row"><span id="load-title">Lace glove</span><span id="load-pct">0%</span></div>
+  <div id="load-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="load-bar"></div></div>
+  <div id="load-detail">Initializing WebGPU…</div>
+</div>
+<div id="hint">Drag to look around</div>
+<nav id="credit" aria-label="Project info and author links">
+  <a href="https://x.com/QwintyM" target="_blank" rel="noopener">by @QwintyM</a>
+  <span class="sep" aria-hidden="true">·</span>
+  <button id="about-btn" type="button" aria-expanded="false" aria-controls="about-card">About</button>
+</nav>
+<aside id="about-card" role="dialog" aria-label="About Lace glove" aria-hidden="true">
+  <div class="about-head">
+    <strong>Lace glove</strong>
+    <button id="about-close" type="button" aria-label="Close">×</button>
+  </div>
+  <p class="about-desc">Real-time Three.js WebGPU scene with procedural 4K floral lace, 30 000 loose fibres, custom WGSL skin &amp; pearl shading, and Cycles light baking.</p>
+  <p class="about-built">Entirely built by <span>Claude Opus 5.6 High</span> in a gauntlet loop.</p>
+  <div class="about-author">
+    <div class="about-name">Maxim Esipov</div>
+    <div class="about-role">AI product developer &amp; motion designer</div>
+    <div class="about-links">
+      <a href="https://qwinty.my" target="_blank" rel="noopener">qwinty.my ↗</a>
+      <a href="https://x.com/QwintyM" target="_blank" rel="noopener">X ↗</a>
+      <a href="https://github.com/Qwinty" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </div>
+</aside>
+<script>if(new URLSearchParams(location.search).has('t'))document.body.classList.add('still')</script>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
